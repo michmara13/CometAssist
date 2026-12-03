@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1>Hello, {{ g.user['name'] }}</h1>
+  {% if g.user['role'] == 'student' %}
+    <ul class="actions">
+      <li><a href="{{ url_for('tickets.submit_ticket') }}">Submit a request</a></li>
+      <li><a href="{{ url_for('tickets.my_tickets') }}">View my requests</a></li>
+    </ul>
+  {% elif g.user['role'] == 'staff' %}
+    <p>Team: {{ g.user['team_name'] }}</p>
+    <ul class="actions">
+      <li><a href="{{ url_for('tickets.queue') }}">Open the team queue</a></li>
+    </ul>
+  {% else %}
+    <ul class="actions">
+      <li><a href="{{ url_for('configuration.categories') }}">Manage categories</a></li>
+      <li><a href="{{ url_for('configuration.escalation_settings') }}">Change escalation settings</a></li>
+    </ul>
+  {% endif %}
+{% endblock %}
