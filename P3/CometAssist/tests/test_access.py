@@ -1,0 +1,44 @@
+"""Skeleton checks for Authentication and Access Control.
+
+Oracle sources: QR-04 (access rules in P2 section 3.1) and CON-01.
+"""
+
+
+def test_signed_out_user_is_sent_to_sign_in(client):
+    # QR-04 case 1: a signed-out user gets no protected page.
+    response = client.get("/queue")
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/signin")
+
+
+def test_sign_in_page_is_labeled_as_simulation(client):
+    # CON-01: the simulation must be clearly labeled.
+    assert b"Simulated campus sign-in" in client.get("/signin").data
+
+
+def test_unknown_user_cannot_sign_in(client):
+    response = client.post("/signin", data={"campus_id": "nobody"})
+    assert b"Choose a test user" in response.data
+    assert client.get("/").status_code == 302
+
+
+def test_student_cannot_open_staff_queue(client, sign_in):
+    sign_in("stu001")
+    assert client.get("/queue").status_code == 403
+
+
+def test_student_cannot_open_admin_settings(client, sign_in):
+    # QR-04 case 3.
+    sign_in("stu001")
+    assert client.get("/admin/escalation").status_code == 403
+
+
+def test_staff_home_shows_their_team(client, sign_in):
+    sign_in("stf101")
+    assert b"Accounts and Access" in client.get("/").data
+
+
+def test_sign_out_ends_the_session(client, sign_in):
+    sign_in("adm001")
+    client.post("/signout")
+    assert client.get("/").status_code == 302

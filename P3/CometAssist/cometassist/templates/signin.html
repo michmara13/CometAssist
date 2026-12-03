@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Sign in - CometAssist{% endblock %}
+{% block content %}
+  <p class="notice">Simulated campus sign-in for testing. No real accounts or passwords are used.</p>
+  <h1>Sign in</h1>
+  <form method="post" class="stack">
+    <label for="campus_id">Test user</label>
+    <select id="campus_id" name="campus_id" required>
+      <option value="">Choose a user</option>
+      {% for u in users %}
+        <option value="{{ u['campus_id'] }}">
+          {{ u['name'] }}, {{ u['role'] }}{% if u['team_name'] %} ({{ u['team_name'] }}){% endif %}
+        </option>
+      {% endfor %}
+    </select>
+    <button type="submit">Sign in</button>
+  </form>
+{% endblock %}

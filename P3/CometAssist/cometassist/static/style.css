@@ -1,0 +1,42 @@
+/* UT Dallas green and orange; orange darkened for text contrast. */
+:root {
+  --green: #154734;
+  --orange: #c75b12;
+  --ink: #1d2521;
+  --line: #c9d1cc;
+  --page: #ffffff;
+  --notice: #fff4e5;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--page);
+}
+.bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem;
+  padding: 0.75rem 1.25rem;
+  background: var(--green); color: #fff;
+}
+.brand { color: #fff; font-weight: 700; font-size: 1.15rem; text-decoration: none; margin-right: auto; }
+.who { font-size: 0.9rem; }
+.bar form { margin: 0; }
+main { max-width: 40rem; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+h1 { font-size: 1.6rem; margin: 0.5rem 0 1rem; }
+a { color: var(--green); }
+.notice { background: var(--notice); border-left: 4px solid var(--orange); padding: 0.6rem 0.8rem; }
+.flash { border-left: 4px solid var(--orange); padding: 0.5rem 0.8rem; background: #fdecea; }
+.stack { display: grid; gap: 0.5rem; max-width: 24rem; }
+select, input, textarea { font: inherit; padding: 0.5rem; border: 1px solid var(--line); border-radius: 4px; width: 100%; }
+button {
+  font: inherit; font-weight: 600; cursor: pointer;
+  padding: 0.55rem 1rem; border: 0; border-radius: 4px;
+  background: var(--orange); color: #fff; justify-self: start;
+}
+button.link { background: none; color: #fff; padding: 0; font-weight: 400; text-decoration: underline; }
+.actions { padding-left: 1.2rem; }
+.actions li { margin: 0.4rem 0; }
+:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
