@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Request #{{ ticket.id }} - CometAssist{% endblock %}
+{% block content %}
+  <nav class="page-nav" aria-label="Requests">
+    <a href="{{ url_for('tickets.home') }}">Home</a>
+    {% if g.user['role'] == 'student' %}
+      <a href="{{ url_for('tickets.my_tickets') }}">My requests</a>
+      <a href="{{ url_for('tickets.submit_ticket') }}">Submit another request</a>
+    {% else %}
+      <a href="{{ url_for('tickets.queue') }}">Team queue</a>
+    {% endif %}
+  </nav>
+  <p class="eyebrow">Request #{{ ticket.id }}</p>
+  <h1>{{ ticket.title }}</h1>
+  <div class="request-meta">
+    <span class="status">{{ ticket.status }}</span>
+    <span class="priority{% if ticket.priority == 'High' %} priority-high{% endif %}">{{ ticket.priority }} priority</span>
+  </div>
+  <dl class="request-details">
+    <div><dt>Student</dt><dd>{{ ticket.student_name }} ({{ ticket.student_campus_id }})</dd></div>
+    <div><dt>Category</dt><dd>{{ ticket.category_name }}</dd></div>
+    <div><dt>Assigned team</dt><dd>{{ ticket.team_name }}</dd></div>
+    <div><dt>Submitted</dt><dd><time datetime="{{ ticket.submitted_at }}">{{ ticket.submitted_at|ticket_time }}</time></dd></div>
+  </dl>
+  <section class="description-section" aria-labelledby="description-heading">
+    <h2 id="description-heading">Description</h2>
+    <p class="request-description">{{ ticket.description }}</p>
+  </section>
+  {% if g.user['role'] == 'staff' and next_status %}
+    <section class="review-section" aria-labelledby="review-heading">
+      <h2 id="review-heading">Update request</h2>
+      <p>{{ 'Mark this request In Progress when you begin working on it.' if ticket.status == 'Open' else 'Mark this request Resolved once the issue has been addressed.' }}</p>
+      <form method="post" action="{{ url_for('tickets.update_status', ticket_id=ticket.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="status" value="{{ next_status }}">
+        <button type="submit">Mark {{ next_status }}</button>
+      </form>
+    </section>
+  {% elif ticket.status == 'Resolved' %}
+    <p class="notice">This request is resolved. Its details remain available here for reference.</p>
+  {% elif g.user['role'] == 'student' %}
+    <p class="notice">{{ 'Your request is saved and waiting for your assigned team to review it.' if ticket.status == 'Open' else 'Your assigned team is working on this request.' }} Check back here for status updates.</p>
+  {% endif %}
+{% endblock %}

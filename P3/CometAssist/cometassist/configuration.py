@@ -17,6 +17,7 @@ def get_categories():
     return get_db().execute(
         "SELECT c.id, c.name, c.tier1_team_id, t.name AS team_name"
         " FROM categories c JOIN support_teams t ON t.id = c.tier1_team_id"
+        " WHERE t.tier = 1"
         " ORDER BY c.name"
     ).fetchall()
 

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Team queue' if is_queue else 'My requests' }} - CometAssist{% endblock %}
+{% block content %}
+  <nav class="page-nav" aria-label="Requests">
+    <a href="{{ url_for('tickets.home') }}">Home</a>
+    {% if not is_queue %}<a href="{{ url_for('tickets.submit_ticket') }}">Submit a request</a>{% endif %}
+  </nav>
+  <h1>{{ 'Team queue' if is_queue else 'My requests' }}</h1>
+  {% if is_queue %}
+    <p><strong>{{ g.user['team_name'] }}</strong> · {{ tickets|length }} active request{{ '' if tickets|length == 1 else 's' }}</p>
+    <p class="hint">Open and In Progress requests, High priority first, then oldest first.</p>
+  {% else %}
+    <p>Track your requests and see their current status and assigned support team. Newest requests appear first.</p>
+  {% endif %}
+  {% if tickets %}
+    <ol class="request-list">
+      {% for ticket in tickets %}
+        <li class="request-card">
+          <div class="request-meta">
+            <span class="status">{{ ticket.status }}</span>
+            <span class="priority{% if ticket.priority == 'High' %} priority-high{% endif %}">{{ ticket.priority }} priority</span>
+          </div>
+          <h2><a href="{{ url_for('tickets.detail', ticket_id=ticket.id) }}">#{{ ticket.id }} — {{ ticket.title }}</a></h2>
+          <p>{{ ticket.category_name }} · {{ ticket.team_name }}</p>
+          {% if is_queue %}<p>Student: {{ ticket.student_name }} ({{ ticket.student_campus_id }})</p>{% endif %}
+          <p class="hint">Submitted <time datetime="{{ ticket.submitted_at }}">{{ ticket.submitted_at|ticket_time }}</time>{% if is_queue %} · Age: {{ ticket.submitted_at|ticket_age }}{% endif %}</p>
+        </li>
+      {% endfor %}
+    </ol>
+  {% else %}
+    <div class="empty-state">
+      <h2>{{ 'Your team has no active requests' if is_queue else 'You have no requests yet' }}</h2>
+      <p>{{ 'New requests assigned to your team will appear here.' if is_queue else 'Once you submit a request, you can follow its progress here.' }}</p>
+      {% if not is_queue %}<a href="{{ url_for('tickets.submit_ticket') }}">Submit your first request</a>{% endif %}
+    </div>
+  {% endif %}
+{% endblock %}

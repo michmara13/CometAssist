@@ -40,3 +40,41 @@ button.link { background: none; color: #fff; padding: 0; font-weight: 400; text-
 .actions { padding-left: 1.2rem; }
 .actions li { margin: 0.4rem 0; }
 :focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+
+.page-nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin-bottom: 1.5rem; }
+.hint, .eyebrow { color: #4b5a52; font-size: 0.9rem; }
+.hint { margin: 0.25rem 0 0.5rem; }
+.eyebrow { margin: 0 0 0.25rem; }
+h2 { font-size: 1.15rem; line-height: 1.4; }
+.identity { padding: 0.75rem 0; border-bottom: 1px solid var(--line); }
+.request-form { display: grid; gap: 1.25rem; margin-top: 1.5rem; }
+.field label { display: block; font-weight: 600; margin-bottom: 0.4rem; }
+textarea { display: block; resize: vertical; min-height: 10rem; }
+.form-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; }
+button:disabled { opacity: 0.6; cursor: not-allowed; }
+[aria-invalid="true"] { border: 2px solid #9e2020; }
+.field-error { margin: 0.4rem 0 0; color: #9e2020; font-weight: 600; }
+.error-summary { border: 2px solid #9e2020; padding: 0.75rem 1rem; }
+.error-summary h2 { margin-top: 0; }
+.error-summary a { color: #9e2020; }
+.request-list { list-style: none; padding: 0; display: grid; gap: 1rem; }
+.request-card { border: 1px solid var(--line); border-radius: 6px; padding: 1rem; }
+.request-card h2 { margin: 0.65rem 0 0.5rem; }
+.request-card p { margin: 0.4rem 0; }
+.request-meta { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.status, .priority { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.85rem; background: #e9f1ed; color: var(--green); font-weight: 600; }
+.priority { background: #f0f1f2; color: var(--ink); }
+.priority-high { background: #fff0df; color: #853b09; }
+.request-details { margin: 1.5rem 0; }
+.request-details > div { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: 0.75rem; padding: 0.6rem 0; border-bottom: 1px solid var(--line); }
+.request-details dt { font-weight: 600; }
+.request-details dd { margin: 0; }
+.request-description { white-space: pre-wrap; }
+.description-section, .review-section { margin-top: 1.75rem; }
+.review-section { border-top: 1px solid var(--line); padding-top: 0.75rem; }
+.empty-state { border-top: 1px solid var(--line); padding: 1rem 0; margin-top: 1.5rem; }
+main { overflow-wrap: anywhere; }
+.field, input, select, textarea { min-width: 0; max-width: 100%; }
+@media (max-width: 420px) {
+  .request-details > div { grid-template-columns: 1fr; gap: 0.2rem; }
+}
