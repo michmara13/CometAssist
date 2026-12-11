@@ -5,7 +5,7 @@ use them with @login_required or @role_required(...).
 """
 import functools
 
-from flask import abort, g, redirect, session, url_for
+from flask import abort, g, redirect, request, session, url_for
 
 from .datastore import get_db
 
@@ -13,7 +13,8 @@ from .datastore import get_db
 def load_signed_in_user():
     user_id = session.get("user_id")
     g.user = None
-    if user_id is not None:
+    # Stylesheets and other static files don't need the user, so skip the query.
+    if user_id is not None and request.endpoint != "static":
         g.user = get_db().execute(
             "SELECT u.id, u.campus_id, u.name, u.role, u.team_id, t.name AS team_name"
             " FROM users u LEFT JOIN support_teams t ON t.id = u.team_id"
@@ -36,12 +37,10 @@ def role_required(*roles):
     def decorator(view):
         @functools.wraps(view)
         def wrapped(**kwargs):
-            if g.user is None:
-                return redirect(url_for("auth.signin"))
             if g.user["role"] not in roles:
                 abort(403)
             return view(**kwargs)
-        return wrapped
+        return login_required(wrapped)
     return decorator
 
 

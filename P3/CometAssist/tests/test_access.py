@@ -42,3 +42,11 @@ def test_sign_out_ends_the_session(client, sign_in):
     sign_in("adm001")
     client.post("/signout")
     assert client.get("/").status_code == 302
+
+
+def test_pages_refuse_framing_and_set_samesite_cookie(client, sign_in):
+    response = sign_in("stu001")
+    assert "SameSite=Lax" in response.headers["Set-Cookie"]
+    page = client.get("/")
+    assert page.headers["X-Frame-Options"] == "DENY"
+    assert page.headers["X-Content-Type-Options"] == "nosniff"

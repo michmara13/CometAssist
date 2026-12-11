@@ -11,7 +11,7 @@ Requires Python 3.12 or later and Git.
 git clone https://github.com/michmara13/CometAssist.git
 cd CometAssist/P3/CometAssist
 python (or py) -m venv .venv
-# Windows: .venv\\Scripts\\activate    macOS/Linux: source .venv/bin/activate
+# Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 flask --app cometassist init-db
 flask --app cometassist run
