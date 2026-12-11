@@ -59,8 +59,52 @@ unassigned staff, nor administrators can read a request through its URL.
 Status changes follow Open → In Progress → Resolved; resolved requests cannot
 be reopened. Concurrent team or status changes require refreshing before retrying.
 
-Automatic escalation (FR-06) and administrator editing of categories and
-escalation settings (FR-07/FR-08) are still unimplemented.
+## Manage categories and escalation settings
+
+The settings pages follow P2 FR-07, FR-08 and UC-04. Sign in as the
+administrator (`adm001`):
+
+- **Manage categories** lists every category and its Tier 1 team. Add a
+  category, or choose **Edit** to rename one or change its team. A blank or
+  duplicate name (ignoring case) or a missing or non-Tier-1 team is rejected
+  without losing the other entries. New requests follow the saved team at
+  once; requests already submitted keep their team. A category whose team is
+  no longer Tier 1 is flagged so it can be repaired.
+- **Change escalation settings** shows the current time limit and Tier 2 team.
+  Save a whole number of hours from 1 to 8,760 (one year) and a Tier 2 team.
+  Missing, zero, negative or fractional hours, or a missing or non-Tier-2
+  team, are rejected and the previous rule stays in effect.
+
+Only administrators can open or change these pages. Both forms use the same
+CSRF tokens as the request forms. Settings are stored in the database and
+survive sign-out and restarts.
+
+## Automatic escalation
+
+Escalation follows P2 FR-06, QAS-04 and ADR-03. While the app is running, a
+background job checks once a minute for requests that are Open, Normal
+priority, assigned to a Tier 1 team, not yet escalated, and at least the
+saved time limit old. Each one moves to the saved Tier 2 team at High
+priority, stays Open, and is marked escalated so it never escalates again.
+In Progress, Resolved and Tier 2 requests are never moved.
+
+Because the job reads the saved rule on every run, a changed time limit
+applies within a minute to requests already waiting (UC-04). Escalated
+requests appear first in the Tier 2 queue and are labeled **Escalated**; the
+student's request page explains why the team and priority changed. If a staff
+member changes a request's status at the moment it escalates, the change is
+refused and they are asked to refresh.
+
+To try it: sign in as `adm001`, set the time limit to 1 hour, then submit a
+request as a student. To see it escalate without waiting, make the request
+old enough in the database, or run
+
+```
+flask --app cometassist escalate
+```
+
+which escalates every overdue request immediately. The job does not run while
+tests run; tests call `escalate_overdue(now)` with a fixed time instead.
 
 ## Run the tests
 
@@ -72,9 +116,20 @@ python -m pytest
 routing, student/team isolation, queue ordering, allowed status transitions,
 CSRF protection, escaped user text, database save failures, concurrent team
 changes, and persistence of 25 requests across app instances. These automated
-checks do not establish the escalation timing requirements or production load
-capacity. The form uses a single responsive column for the 360/1280-pixel
+checks do not establish production load capacity. The form uses a single responsive column for the 360/1280-pixel
 layout requirement (QR-03).
+
+`tests/test_admin_settings.py` covers adding and editing categories, routing new
+requests to an edited category, rejected names and teams, rejected time limits
+(including zero, negative, fractional and non-numeric input), save failures,
+admin-only access, CSRF protection, and settings surviving a restart.
+
+`tests/test_escalation_scheduler.py` covers which requests escalate (including
+the exact time-limit boundary and timestamps in other time zones), escalating
+only once, changed limits and Tier 2 teams applying to waiting requests, queue
+and student views after escalation, a status change racing an escalation, and
+the background job running, recovering from a failed run, and checking at least
+every five minutes (QAS-04).
 
 ## Where things are
 
@@ -89,6 +144,4 @@ Each module in `cometassist/` is one component from the P2 component view:
 |Escalation Scheduler|`escalation.py`|FR-06, QAS-04|
 |Data Store|`datastore.py`, `schema.sql`, `seed.sql`|QR-02|
 |Web Client|`templates/`, `static/`|Pages|
-
-Pages marked "isn't built yet" and functions marked `TODO` are open work.
 

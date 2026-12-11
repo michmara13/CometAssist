@@ -12,7 +12,7 @@ def submit(client, sign_in):
 
     def send(**changes):
         with client.session_transaction() as session:
-            token = session["ticket_csrf_token"]
+            token = session["csrf_token"]
         data = {"title": "Cannot connect", "description": "Wi-Fi drops in the library.",
                 "category_id": "2", "csrf_token": token}
         data.update(changes)
@@ -29,7 +29,7 @@ def staff_form(client, sign_in, path="/tickets/1", campus_id="stf102"):
     sign_in(campus_id)
     client.get(path)
     with client.session_transaction() as session:
-        return session["ticket_csrf_token"]
+        return session["csrf_token"]
 
 
 def test_submission_saves_identity_routing_and_defaults(app, client, submit):

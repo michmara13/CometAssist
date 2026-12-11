@@ -4,10 +4,25 @@ Every request loads the signed-in user into g.user. Routes declare who may
 use them with @login_required or @role_required(...).
 """
 import functools
+import secrets
 
 from flask import abort, g, redirect, request, session, url_for
 
 from .datastore import get_db
+
+
+def csrf_token():
+    """The session's form token; every form that changes data includes it."""
+    if "csrf_token" not in session:
+        session["csrf_token"] = secrets.token_urlsafe(32)
+    return session["csrf_token"]
+
+
+def check_csrf():
+    expected = session.get("csrf_token")
+    supplied = request.form.get("csrf_token", "")
+    if not expected or not secrets.compare_digest(expected.encode(), supplied.encode()):
+        abort(400, description="This form has expired. Reload the page and try again.")
 
 
 def load_signed_in_user():

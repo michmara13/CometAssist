@@ -19,6 +19,7 @@
           <div class="request-meta">
             <span class="status">{{ ticket.status }}</span>
             <span class="priority{% if ticket.priority == 'High' %} priority-high{% endif %}">{{ ticket.priority }} priority</span>
+            {% if ticket.escalated %}<span class="priority priority-high">Escalated</span>{% endif %}
           </div>
           <h2><a href="{{ url_for('tickets.detail', ticket_id=ticket.id) }}">#{{ ticket.id }} — {{ ticket.title }}</a></h2>
           <p>{{ ticket.category_name }} · {{ ticket.team_name }}</p>

@@ -1,14 +1,13 @@
 """Ticket Management: student submission and tracking, and team review (FR-01–05)."""
 from datetime import datetime, timezone
-import secrets
 import sqlite3
 
 from flask import (
     Blueprint, abort, current_app, flash, g, redirect, render_template,
-    request, session, url_for,
+    request, url_for,
 )
 
-from .access import login_required, role_required
+from .access import check_csrf, csrf_token, login_required, role_required
 from .configuration import get_categories
 from .datastore import get_db, utc_now
 
@@ -25,19 +24,6 @@ TICKET_SELECT = """
     JOIN support_teams t ON t.id = k.team_id
     JOIN users u ON u.id = k.student_id
 """
-
-
-def csrf_token():
-    if "ticket_csrf_token" not in session:
-        session["ticket_csrf_token"] = secrets.token_urlsafe(32)
-    return session["ticket_csrf_token"]
-
-
-def check_csrf():
-    expected = session.get("ticket_csrf_token")
-    supplied = request.form.get("csrf_token", "")
-    if not expected or not secrets.compare_digest(expected.encode(), supplied.encode()):
-        abort(400, description="This form has expired. Reload the page and try again.")
 
 
 def get_visible_ticket(ticket_id):

@@ -77,3 +77,8 @@ button:disabled { opacity: 0.6; cursor: not-allowed; }
 @media (max-width: 420px) {
   .request-details > div { grid-template-columns: 1fr; gap: 0.2rem; }
 }
+.settings-table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+.settings-table th, .settings-table td { text-align: left; padding: 0.6rem 0.5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.settings-table tr[aria-current="true"] { background: var(--notice); }
+.settings-table .field-error { display: block; font-size: 0.85rem; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

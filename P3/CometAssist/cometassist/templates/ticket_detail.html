@@ -16,6 +16,9 @@
     <span class="status">{{ ticket.status }}</span>
     <span class="priority{% if ticket.priority == 'High' %} priority-high{% endif %}">{{ ticket.priority }} priority</span>
   </div>
+  {% if ticket.escalated %}
+    <p class="notice">This request was escalated automatically to {{ ticket.team_name }} at High priority because it was not handled within the time limit.</p>
+  {% endif %}
   <dl class="request-details">
     <div><dt>Student</dt><dd>{{ ticket.student_name }} ({{ ticket.student_campus_id }})</dd></div>
     <div><dt>Category</dt><dd>{{ ticket.category_name }}</dd></div>
