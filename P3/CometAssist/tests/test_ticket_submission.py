@@ -6,12 +6,18 @@ def submit_ticket(client, title="Wi-Fi issue",
                   description="Cannot connect",
                   category_id=2):
 
+    client.get("/tickets/new")
+
+    with client.session_transaction() as session:
+        token = session["csrf_token"]
+
     return client.post(
         "/tickets/new",
         data={
             "title": title,
             "description": description,
-            "category_id": category_id
+            "category_id": category_id,
+            "csrf_token": token
         }
     )
 
@@ -74,26 +80,31 @@ def test_account_category_routing(app, client, sign_in):
 def test_empty_title_rejected(app, client, sign_in):
     sign_in("stu001")
 
-    submit_ticket(client, title="")
+    response = submit_ticket(client, title="")
 
+    assert response.status_code == 400
+    assert b"Title is required" in response.data
     assert len(get_tickets(app)) == 0
 
 
 def test_empty_description_rejected(app, client, sign_in):
     sign_in("stu001")
 
-    submit_ticket(client, description="")
+    response = submit_ticket(client, description="")
 
+    assert response.status_code == 400
+    assert b"Description is required" in response.data
     assert len(get_tickets(app)) == 0
 
 
 def test_invalid_category_rejected(app, client, sign_in):
     sign_in("stu001")
 
-    submit_ticket(client, category_id=999)
+    response = submit_ticket(client, category_id=999)
 
+    assert response.status_code == 400
+    assert b"Choose an available category" in response.data
     assert len(get_tickets(app)) == 0
-
 
 def test_unique_ticket_ids(app, client, sign_in):
     sign_in("stu001")

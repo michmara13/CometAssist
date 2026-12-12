@@ -22,6 +22,11 @@ def test_home_page_performance(client, sign_in):
 def test_ticket_submission_performance(app, client, sign_in):
     sign_in("stu001")
 
+    client.get("/tickets/new")
+
+    with client.session_transaction() as session:
+        token = session["csrf_token"]
+
     start = perf_counter()
 
     for i in range(25):
@@ -30,11 +35,12 @@ def test_ticket_submission_performance(app, client, sign_in):
             data={
                 "title": f"Performance ticket {i + 1}",
                 "description": "Performance testing",
-                "category_id": 1
+                "category_id": 1,
+                "csrf_token": token
             }
         )
 
-        assert response.status_code in (200, 302, 303)
+        assert response.status_code == 302
 
     elapsed = perf_counter() - start
 
