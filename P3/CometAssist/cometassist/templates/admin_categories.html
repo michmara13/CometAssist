@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Categories - CometAssist{% endblock %}
+{% block content %}
+  <nav class="page-nav" aria-label="Settings">
+    <a href="{{ url_for('tickets.home') }}">Home</a>
+    <a href="{{ url_for('configuration.escalation_settings') }}">Escalation settings</a>
+  </nav>
+  <h1>Categories</h1>
+  <p>Students choose a category when they submit a request. Each category sends new requests to its Tier 1 support team.</p>
+
+  {% if categories %}
+    <table class="settings-table">
+      <thead><tr><th scope="col">Category</th><th scope="col">Tier 1 team</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+      <tbody>
+        {% for category in categories %}
+          <tr{% if editing and editing.id == category.id %} aria-current="true"{% endif %}>
+            <td>{{ category.name }}</td>
+            <td>
+              {{ category.team_name }}
+              {% if category.tier != 1 %}<span class="field-error">Not a Tier 1 team. Students can't choose this category until you pick a Tier 1 team.</span>{% endif %}
+            </td>
+            <td><a href="{{ url_for('configuration.categories', edit=category.id) }}#name">Edit<span class="visually-hidden"> {{ category.name }}</span></a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="notice">There are no categories yet. Students can't submit requests until you add one.</p>
+  {% endif %}
+
+  <section class="review-section" aria-labelledby="form-heading">
+    <h2 id="form-heading">{{ 'Edit “' ~ editing.name ~ '”' if editing else 'Add a category' }}</h2>
+
+    {% if errors %}
+      <div class="error-summary" role="alert" tabindex="-1">
+        <h2>The category has not been saved</h2>
+        <ul>
+          {% for field, message in errors.items() %}
+            <li>{% if field != 'save' %}<a href="#{{ field }}">{{ message }}</a>{% else %}{{ message }}{% endif %}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+
+    {% if not teams %}
+      <p class="notice">No Tier 1 support teams exist, so categories can't be saved.</p>
+    {% endif %}
+
+    <form method="post" action="{{ url_for('configuration.categories') }}" class="request-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      {% if editing %}<input type="hidden" name="category_id" value="{{ editing.id }}">{% endif %}
+      <div class="field">
+        <label for="name">Category name</label>
+        <p class="hint" id="name-hint">Shown to students in the request form. Up to {{ name_limit }} characters.</p>
+        <input id="name" name="name" value="{{ values.name }}" maxlength="{{ name_limit }}" required
+               aria-describedby="name-hint{% if errors.name %} name-error{% endif %}"{% if errors.name %} aria-invalid="true"{% endif %}>
+        {% if errors.name %}<p class="field-error" id="name-error">{{ errors.name }}</p>{% endif %}
+      </div>
+      <div class="field">
+        <label for="tier1_team_id">Tier 1 support team</label>
+        <select id="tier1_team_id" name="tier1_team_id" required{% if errors.tier1_team_id %} aria-invalid="true" aria-describedby="team-error"{% endif %}>
+          <option value="">Choose a team</option>
+          {% for team in teams %}
+            <option value="{{ team.id }}"{% if values.tier1_team_id == team.id|string %} selected{% endif %}>{{ team.name }}</option>
+          {% endfor %}
+        </select>
+        {% if errors.tier1_team_id %}<p class="field-error" id="team-error">{{ errors.tier1_team_id }}</p>{% endif %}
+      </div>
+      <p class="hint">Changes apply to new requests. Requests already submitted keep their team.</p>
+      <div class="form-actions">
+        <button type="submit"{% if not teams %} disabled{% endif %}>{{ 'Save changes' if editing else 'Add category' }}</button>
+        {% if editing %}<a href="{{ url_for('configuration.categories') }}">Cancel</a>{% endif %}
+      </div>
+    </form>
+  </section>
+{% endblock %}

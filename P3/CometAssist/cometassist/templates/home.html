@@ -8,6 +8,7 @@
     </ul>
   {% elif g.user['role'] == 'staff' %}
     <p>Team: {{ g.user['team_name'] }}</p>
+    <p>{{ active_count }} active request{{ '' if active_count == 1 else 's' }} in your team's queue.</p>
     <ul class="actions">
       <li><a href="{{ url_for('tickets.queue') }}">Open the team queue</a></li>
     </ul>

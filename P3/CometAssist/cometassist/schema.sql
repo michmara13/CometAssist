@@ -43,6 +43,11 @@ CREATE TABLE tickets (
     escalated     INTEGER NOT NULL DEFAULT 0 CHECK (escalated IN (0, 1))
 );
 
+-- Serve the student list (FR-03) and the team queue (FR-04) without
+-- scanning every ticket as the table grows.
+CREATE INDEX tickets_by_student ON tickets (student_id, submitted_at);
+CREATE INDEX tickets_by_team_status ON tickets (team_id, status);
+
 -- Exactly one escalation rule (FR-08). Initial limit is 24 hours.
 CREATE TABLE escalation_rule (
     id                INTEGER PRIMARY KEY CHECK (id = 1),

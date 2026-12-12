@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Escalation settings - CometAssist{% endblock %}
+{% block content %}
+  <nav class="page-nav" aria-label="Settings">
+    <a href="{{ url_for('tickets.home') }}">Home</a>
+    <a href="{{ url_for('configuration.categories') }}">Categories</a>
+  </nav>
+  <h1>Escalation settings</h1>
+  <p>An Open, Normal priority request that stays with a Tier 1 team past the time limit moves to the Tier 2 team at High priority.</p>
+
+  {% if rule %}
+    <dl class="request-details">
+      <div><dt>Time limit</dt><dd>{{ rule.time_limit_hours }} hour{{ '' if rule.time_limit_hours == 1 else 's' }}</dd></div>
+      <div><dt>Tier 2 team</dt><dd>{{ rule.team_name }}</dd></div>
+    </dl>
+  {% else %}
+    <p class="notice">No escalation rule is saved yet. Requests won't escalate until you save one.</p>
+  {% endif %}
+
+  {% if errors %}
+    <div class="error-summary" role="alert" tabindex="-1">
+      <h2>The settings have not been saved</h2>
+      <ul>
+        {% for field, message in errors.items() %}
+          <li>{% if field != 'save' %}<a href="#{{ field }}">{{ message }}</a>{% else %}{{ message }}{% endif %}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+
+  {% if not teams %}
+    <p class="notice">No Tier 2 support teams exist, so the settings can't be saved.</p>
+  {% endif %}
+
+  <form method="post" class="request-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="field">
+      <label for="time_limit_hours">Time limit (hours)</label>
+      <p class="hint" id="hours-hint">A whole number from 1 to {{ '{:,}'.format(max_hours) }}.</p>
+      <input id="time_limit_hours" name="time_limit_hours" type="number" min="1" max="{{ max_hours }}" step="1"
+             inputmode="numeric" value="{{ values.time_limit_hours }}" required
+             aria-describedby="hours-hint{% if errors.time_limit_hours %} hours-error{% endif %}"{% if errors.time_limit_hours %} aria-invalid="true"{% endif %}>
+      {% if errors.time_limit_hours %}<p class="field-error" id="hours-error">{{ errors.time_limit_hours }}</p>{% endif %}
+    </div>
+    <div class="field">
+      <label for="tier2_team_id">Tier 2 support team</label>
+      <select id="tier2_team_id" name="tier2_team_id" required{% if errors.tier2_team_id %} aria-invalid="true" aria-describedby="team-error"{% endif %}>
+        <option value="">Choose a team</option>
+        {% for team in teams %}
+          <option value="{{ team.id }}"{% if values.tier2_team_id == team.id|string %} selected{% endif %}>{{ team.name }}</option>
+        {% endfor %}
+      </select>
+      {% if errors.tier2_team_id %}<p class="field-error" id="team-error">{{ errors.tier2_team_id }}</p>{% endif %}
+    </div>
+    <p class="hint">The new rule applies to all open Tier 1 requests, including ones already waiting. Requests already with Tier 2 keep their team.</p>
+    <div class="form-actions">
+      <button type="submit"{% if not teams %} disabled{% endif %}>Save settings</button>
+      <a href="{{ url_for('tickets.home') }}">Cancel</a>
+    </div>
+  </form>
+{% endblock %}
