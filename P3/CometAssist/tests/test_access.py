@@ -17,9 +17,15 @@ def test_sign_in_page_is_labeled_as_simulation(client):
 
 
 def test_unknown_user_cannot_sign_in(client):
-    response = client.post("/signin", data={"campus_id": "nobody"})
-    assert b"Choose a test user" in response.data
-    assert client.get("/").status_code == 302
+    # P2 3.1: "Users who aren't signed in shouldn't have access to tickets or
+    # configuration settings." QR-04: such requests are blocked 100% of the time.
+    # A failed sign-in must leave the user signed out, so both a ticket page and
+    # a configuration page still send them to sign-in.
+    client.post("/signin", data={"campus_id": "nobody"})
+    for protected in ("/tickets/mine", "/admin/escalation"):
+        response = client.get(protected)
+        assert response.status_code == 302
+        assert response.headers["Location"].endswith("/signin")
 
 
 def test_student_cannot_open_staff_queue(client, sign_in):
@@ -34,8 +40,19 @@ def test_student_cannot_open_admin_settings(client, sign_in):
 
 
 def test_staff_home_shows_their_team(client, sign_in):
+    # UC-03 step (0): "The system shows the staff member's team name".
+    # Test input (seed data): stf101 is on Accounts and Access, stf102 on
+    # Network Services. Each must see their own team and not the other one.
     sign_in("stf101")
-    assert b"Accounts and Access" in client.get("/").data
+    page = client.get("/").data
+    assert b"Accounts and Access" in page
+    assert b"Network Services" not in page
+
+    client.post("/signout")
+    sign_in("stf102")
+    page = client.get("/").data
+    assert b"Network Services" in page
+    assert b"Accounts and Access" not in page
 
 
 def test_sign_out_ends_the_session(client, sign_in):
