@@ -1,14 +1,15 @@
-## Quality Assurance and Testing
 
-### Testing Strategy
+# Quality Assurance and Testing
+
+## 1. Testing Strategy
 
 The testing strategy for CometAssist was developed based on the functional and quality requirements established in P2. Automated testing was conducted using pytest, Flask's test client, and isolated SQLite databases.
 
-The test suite incorporates functional testing, unit testing, integration testing, boundary value analysis, negative testing, access-control testing, persistence testing, and performance testing. Manual usability inspection was conducted using browser developer tools.
+The test suite incorporates functional testing, unit testing, integration testing, boundary value analysis, negative testing, access-control testing, persistence testing, and performance testing. Manual usability testing was also conducted using browser developer tools.
 
 Each automated test defines an expected outcome and compares it against the application's actual behavior using assertions. Temporary databases provide test isolation and prevent interference with application data.
 
-### Test Suite
+## 2. Test Suite
 
 A total of 47 additional automated test cases were developed across eight testing files. Following integration with the other team members' implementation and tests, the complete project test suite contained 167 automated test cases.
 
@@ -26,33 +27,39 @@ A total of 47 additional automated test cases were developed across eight testin
 
 The combined team test suite also covers ticket status transitions, scheduler execution, individual ticket authorization, CSRF protection, and database failure handling.
 
-### Representative Test Cases
+## 3. Representative Test Cases
 
-| ID | Requirement | Test scenario | Expected outcome |
-|---|---|---|---|
-| TC-01 | FR-01 | Submit a ticket with valid information | Ticket stored with a unique ID, Open status and Normal priority |
-| TC-02 | FR-01 | Submit a ticket without a title | Submission rejected and no ticket created |
-| TC-03 | FR-02 | Submit a network-related ticket | Assigned to Network Services |
-| TC-04 | FR-03 | Student views submitted tickets | Only their own tickets are displayed |
-| TC-05 | FR-04 | Staff views team queue | Only active tickets assigned to their team appear |
-| TC-06 | FR-04 | Queue contains different priorities | High-priority tickets appear first |
-| TC-07 | FR-05 | Staff attempts valid and invalid status transitions | Only permitted transitions succeed |
-| TC-08 | FR-06 | Eligible ticket reaches the 24-hour threshold | Ticket escalated to Tier 2 with High priority |
-| TC-09 | FR-06 | Previously escalated ticket is checked again | No repeated escalation |
-| TC-10 | FR-07 | Administrator changes category routing | Updated team assignment is stored |
-| TC-11 | FR-08 | Administrator enters an invalid time limit | Invalid configuration rejected |
-| TC-12 | QR-01 | Execute 25 mixed operations covering submission, student ticket lists and staff queues | Each operation completes within 10 seconds |
-| TC-13 | QR-02 | Recreate application instance after saving 25 tickets | Tickets and settings remain unchanged |
-| TC-14 | QR-03 | Inspect ticket form at 360 px and 1280 px | All three fields and Submit button are visible without horizontal scrolling |
-| TC-15 | QR-04 | Unauthorized users attempt to access or modify protected resources | Access denied without exposing protected data or saving unauthorized changes |
+| ID | Requirement | Test scenario | Expected outcome | Result |
+|---|---|---|---|---|
+| TC-01 | FR-01 | Submit a ticket with valid information | Ticket stored with a unique ID, Open status and Normal priority | Pass |
+| TC-02 | FR-01 | Submit a ticket without a title | Submission rejected and no ticket created | Pass |
+| TC-03 | FR-02 | Submit a network-related ticket | Assigned to Network Services | Pass |
+| TC-04 | FR-03 | Student views submitted tickets | Only their own tickets are displayed | Pass |
+| TC-05 | FR-04 | Staff views team queue | Only active tickets assigned to their team appear | Pass |
+| TC-06 | FR-04 | Queue contains different priorities | High-priority tickets appear first | Pass |
+| TC-07 | FR-05 | Staff attempts valid and invalid status transitions | Only permitted transitions succeed | Pass |
+| TC-08 | FR-06 | Eligible ticket reaches the 24-hour threshold | Ticket escalated to Tier 2 with High priority | Pass |
+| TC-09 | FR-06 | Previously escalated ticket is checked again | No repeated escalation | Pass |
+| TC-10 | FR-07 | Administrator changes category routing | Updated team assignment is stored | Pass |
+| TC-11 | FR-08 | Administrator enters an invalid time limit | Invalid configuration rejected | Pass |
+| TC-12 | QR-01 | Execute 25 mixed operations covering submission, student ticket lists and staff queues | Each operation completes within 10 seconds | Pass |
+| TC-13 | QR-02 | Recreate application instance after saving 25 tickets | Tickets and settings remain unchanged | Pass |
+| TC-14 | QR-03 | Inspect ticket form at 360 px and 1280 px | All three fields and Submit button are accessible without horizontal scrolling | Pass |
+| TC-15 | QR-04 | Unauthorized users attempt to access or modify protected resources | Access denied without exposing protected data or saving unauthorized changes | Pass |
 
-### Quality Requirement Verification
+These representative cases are drawn from the combined team test suite and manual usability verification.
 
-**Performance (QR-01)**
+## 4. Quality Requirement Verification
 
-Python's perf_counter function was used to measure request execution times. Three performance tests were conducted, including a mixed workload designed to cover the operations specified in QR-01.
+### 4.1 Performance (QR-01)
 
-The mixed workload consisted of 10 ticket submissions, eight student ticket list requests, and seven staff queue requests.
+Python's `perf_counter` function was used to measure request execution times. Three performance tests were conducted, including a mixed workload designed to cover the operations specified in QR-01.
+
+The mixed workload consisted of:
+
+- 10 ticket submissions.
+- 8 student ticket list requests.
+- 7 staff queue requests.
 
 | Performance test | Measured time | Result |
 |---|---:|---|
@@ -65,29 +72,60 @@ All measured operations completed within the specified 10-second threshold. Data
 
 These measurements were recorded during the dedicated performance test execution on December 11, 2026.
 
-**Persistence (QR-02)**
+**Result: Pass under the tested server-side conditions.**
 
-Twenty-five tickets and modified configuration settings were stored before creating a new application instance using the same SQLite database. The retrieved records matched their original values, confirming data preservation across application instances. The combined test suite additionally verified that tickets with different statuses remained accessible after application-instance recreation.
+### 4.2 Persistence (QR-02)
 
-**Usability (QR-03)**
+Twenty-five tickets and modified configuration settings were stored before creating a new application instance using the same SQLite database.
 
-Manual usability inspection evaluated readability, horizontal overflow, form alignment, button visibility, and responsive layout. The required ticket-form verification widths are 360 px and 1280 px. Responsive verification is assessed separately from automated pytest results.
+The retrieved records matched their original values, confirming data preservation across application instances. The combined test suite additionally verified that tickets with different statuses remained accessible after application-instance recreation.
 
-**Security (QR-04)**
+| Verification item | Result |
+|---|---|
+| All 25 tickets preserved | Pass |
+| Ticket details preserved | Pass |
+| Ticket statuses preserved | Pass |
+| Category configuration preserved | Pass |
+| Escalation settings preserved | Pass |
+
+**Result: Pass for automated application-instance persistence testing.**
+
+### 4.3 Usability (QR-03)
+
+The completed ticket submission form was manually tested using browser developer tools at viewport widths of 360 px and 1280 px.
+
+All three input fields (title, description, and category) and the Submit button were fully accessible through normal vertical scrolling, without horizontal scrolling or content clipping.
+
+The interface remained readable and functional at both viewport widths.
+
+| Verification item | 360 px | 1280 px |
+|---|---|---|
+| Title field accessible | Pass | Pass |
+| Description field accessible | Pass | Pass |
+| Category selection accessible | Pass | Pass |
+| Submit button accessible | Pass | Pass |
+| No horizontal scrolling | Pass | Pass |
+| No content clipping | Pass | Pass |
+
+**Result: Pass.**
+
+### 4.4 Security (QR-04)
 
 Positive and negative access-control scenarios verified role-based restrictions for students, staff members, administrators, and unauthenticated users.
 
-The integrated test suite verified the following security scenarios:
-
-- Unauthenticated access to protected ticket pages.
-- Students attempting to view another student's ticket.
-- Students attempting to modify administrator settings.
-- Staff attempting to access or modify tickets assigned to another team.
-- Missing or invalid CSRF tokens in form submissions.
+| Security scenario | Expected behavior | Result |
+|---|---|---|
+| Signed-out user attempts to open a ticket | Redirected to sign-in without revealing ticket information | Pass |
+| Student attempts to open another student's ticket | Access denied | Pass |
+| Student attempts to modify administrator settings | Access denied and settings unchanged | Pass |
+| Staff attempts to modify another team's ticket | Access denied and ticket unchanged | Pass |
+| Missing or invalid CSRF token | Form submission rejected | Pass |
 
 Unauthorized requests were rejected, and applicable database assertions confirmed that protected records were not modified.
 
-### Integration and Regression Testing
+**Result: Pass for the tested authorization scenarios.**
+
+## 5. Integration and Regression Testing
 
 Testing was conducted iteratively throughout development. Initial testing against the application skeleton identified incomplete functionality. Seven validation-related passes during this stage were considered provisional because the corresponding application features had not yet been implemented.
 
@@ -106,13 +144,11 @@ No application source code was modified as part of these testing corrections.
 | CSRF compatibility corrections | 166 | 166 | 0 |
 | Final regression testing with mixed workload | 167 | 167 | 0 |
 
-### Final Test Execution Results
+## 6. Final Test Execution Results
 
-Test date: December 11, 2026
-
-Application version: P3 v2.1 integrated implementation
-
-Tested code commit: e0a8baf
+- Test date: December 11, 2026
+- Application version: P3 v2.1 integrated implementation
+- Tested code commit: `e0a8baf`
 
 | Testing category | Passed | Failed |
 |---|---:|---:|
@@ -128,61 +164,87 @@ Tested code commit: e0a8baf
 | Existing and other team tests | 120 | 0 |
 | **Complete test suite** | **167** | **0** |
 
-- Automated test pass rate: 100%
-- Total execution time: 7.41 seconds
-- Failed automated tests: 0
+### Automated Testing Summary
 
-### Testing Limitations
+| Metric | Result |
+|---|---|
+| Total automated tests | 167 |
+| Passed | 167 |
+| Failed | 0 |
+| Pass rate | 100% |
+| Total execution time | 7.41 seconds |
+
+### Quality Requirement Summary
+
+| Requirement | Verification method | Result |
+|---|---|---|
+| QR-01: Performance | Automated sequential and mixed-workload testing | Pass under tested conditions |
+| QR-02: Persistence | Automated database and application-instance testing | Pass under tested conditions |
+| QR-03: Usability | Manual responsive testing at 360 px and 1280 px | Pass |
+| QR-04: Security | Automated authorization and access-control testing | Pass |
+
+## 7. Testing Limitations
 
 Performance measurements were collected using sequential, in-process Flask test-client requests rather than production or concurrent browser workloads. These measurements exclude browser rendering and network latency.
 
 Persistence testing verified application-instance recreation using the same database file rather than a full operating-system or server-process restart.
 
-Responsive usability requires manual verification and is not represented in the automated test pass rate.
+Responsive usability was verified manually and is therefore not included in the automated test count or pass rate.
 
 A 100% automated test pass rate confirms that all executed test scenarios passed but does not establish the absence of undiscovered defects.
 
-### Test Reproducibility
+## 8. Test Reproducibility
 
-Testing environment:
+### Testing Environment
 
-- GitHub Codespaces – Linux
+- GitHub Codespaces (Linux)
 - Python 3.14.2
 - pytest 8.3.3
 - Flask 3.1.3
 - SQLite
 
-Execute the complete test suite:
+### Execute the Complete Test Suite
 
-```
+From the application directory:
+
+```bash
 python -m pytest -v -s --tb=short
 ```
 
-Execute the performance tests separately:
+### Execute Performance Tests Separately
 
-```
+```bash
 python -m pytest tests/test_performance.py -v -s --tb=short
 ```
 
-Generate test execution evidence:
+### Generate Test Execution Evidence
 
-```
+```bash
 set -o pipefail
 python -m pytest -q -s --tb=short | tee test_results.txt
 ```
 
-Testing branch:
+The final automated test execution results are available in `test_results.txt` in the application directory.
 
+### Repository and Commit References
+
+Repository:
+https://github.com/michmara13/CometAssist
+
+Testing branch:
 https://github.com/michmara13/CometAssist/tree/p3-testing-huzaifa
 
 | Testing milestone | Commit |
 |---|---|
-| Initial automated testing suite | f2c876c |
-| Integration and CSRF compatibility corrections | 1ac227e |
-| Mixed-workload performance verification | e0a8baf |
+| Initial automated testing suite | `f2c876c` |
+| Integration and CSRF compatibility corrections | `1ac227e` |
+| Mixed-workload performance verification | `e0a8baf` |
+| QA report and testing evidence | `bbe4b9c` |
 
-### Conclusion
+## 9. Conclusion
 
-Final regression testing confirmed that all 167 automated test cases passed against the integrated implementation, including all 47 additional QA tests. Performance testing confirmed that the measured server-side operations completed within the required threshold.
+Final regression testing confirmed that all 167 automated test cases passed against the integrated implementation, including all 47 additional QA tests.
 
-The testing process provided evidence of functional correctness for the tested scenarios, identified integration-related compatibility issues, and established a reusable regression testing suite for evaluating future application changes.
+Performance testing confirmed that the measured server-side operations completed within the required threshold. Persistence and access-control tests passed, and manual responsive testing confirmed that the ticket submission form remained accessible at both required viewport widths.
+
+The testing process provided evidence of functional correctness for the tested scenarios, identified and resolved integration-related test compatibility issues, and established a reusable regression testing suite for evaluating future application changes.
