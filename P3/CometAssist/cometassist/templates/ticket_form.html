@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Submit a request - CometAssist{% endblock %}
+{% block content %}
+  <nav class="page-nav" aria-label="Requests">
+    <a href="{{ url_for('tickets.home') }}">Home</a>
+    <a href="{{ url_for('tickets.my_tickets') }}">My requests</a>
+  </nav>
+  <h1>Submit a request</h1>
+  <p>Tell us what you need help with. Your category sends the request to the right support team.</p>
+  <p class="identity">Submitting as <strong>{{ g.user['name'] }}</strong> ({{ g.user['campus_id'] }}).</p>
+
+  {% if errors %}
+    <div class="error-summary" role="alert" tabindex="-1">
+      <h2>Your request has not been submitted</h2>
+      <ul>
+        {% for field, message in errors.items() %}
+          <li>{% if field != 'save' %}<a href="#{{ field }}">{{ message }}</a>{% else %}{{ message }}{% endif %}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+
+  {% if not categories %}
+    <p class="notice">No request categories are available. Please try again once a support team has been configured.</p>
+  {% endif %}
+
+  <form method="post" class="request-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <p class="hint">All fields are required.</p>
+    <div class="field">
+      <label for="title">Title</label>
+      <p class="hint" id="title-hint">A short summary of the issue. Up to {{ title_limit }} characters.</p>
+      <input id="title" name="title" value="{{ values.title }}" maxlength="{{ title_limit }}" required
+             aria-describedby="title-hint{% if errors.title %} title-error{% endif %}"{% if errors.title %} aria-invalid="true"{% endif %}>
+      {% if errors.title %}<p class="field-error" id="title-error">{{ errors.title }}</p>{% endif %}
+    </div>
+    <div class="field">
+      <label for="category_id">Category</label>
+      <select id="category_id" name="category_id" required{% if errors.category_id %} aria-invalid="true" aria-describedby="category-error"{% endif %}>
+        <option value="">Choose a category</option>
+        {% for category in categories %}
+          <option value="{{ category.id }}"{% if values.category_id == category.id|string %} selected{% endif %}>{{ category.name }}</option>
+        {% endfor %}
+      </select>
+      {% if errors.category_id %}<p class="field-error" id="category-error">{{ errors.category_id }}</p>{% endif %}
+    </div>
+    <div class="field">
+      <label for="description">Description</label>
+      <p class="hint" id="description-hint">Explain what happened, what you have tried, and where you need help, if relevant. Up to {{ '{:,}'.format(description_limit) }} characters.</p>
+      <textarea id="description" name="description" rows="8" maxlength="{{ description_limit }}" required
+                aria-describedby="description-hint{% if errors.description %} description-error{% endif %}"{% if errors.description %} aria-invalid="true"{% endif %}>{{ values.description }}</textarea>
+      {% if errors.description %}<p class="field-error" id="description-error">{{ errors.description }}</p>{% endif %}
+    </div>
+    <div class="form-actions">
+      <button type="submit"{% if not categories %} disabled{% endif %}>Submit request</button>
+      <a href="{{ url_for('tickets.my_tickets') }}">Cancel</a>
+    </div>
+  </form>
+{% endblock %}
